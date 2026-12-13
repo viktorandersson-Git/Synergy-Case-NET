@@ -91,5 +91,33 @@ public class DiscountCodeTests
         Assert.False(result.Success);
         Assert.Equal("Rabattkoden JUL20 är inte aktiv.", result.Error);
         Assert.Empty(_store.Orders);
+        Assert.Equal(2, _store.Products.Single(p => p.Id == 1).Stock);
+    }
+
+    // Gränsfallen kring midnatt: i UTC är det fortfarande 31 december, men i svensk tid (UTC+1) har dagen redan bytts.
+    [Fact]
+    public void Checkout_OnLastDayLateEveningSwedishTime_AppliesDiscount()
+    {
+        _time.SetUtcNow(new DateTimeOffset(2026, 12, 31, 22, 30, 0, TimeSpan.Zero)); // 23:30 svensk tid den 31/12
+        var cart = _carts.CreateCart();
+        _carts.AddItem(cart.Id, productId: 1, quantity: 1);
+
+        var result = _orders.Checkout(cart.Id, "JUL20");
+
+        Assert.True(result.Success);
+        Assert.Equal(179.80m, result.Value!.Discount);
+    }
+
+    [Fact]
+    public void Checkout_JustAfterMidnightSwedishTimeOnNewYear_Fails()
+    {
+        _time.SetUtcNow(new DateTimeOffset(2026, 12, 31, 23, 30, 0, TimeSpan.Zero)); // 00:30 svensk tid den 1/1
+        var cart = _carts.CreateCart();
+        _carts.AddItem(cart.Id, productId: 1, quantity: 1);
+
+        var result = _orders.Checkout(cart.Id, "JUL20");
+
+        Assert.False(result.Success);
+        Assert.Equal("Rabattkoden JUL20 är inte aktiv.", result.Error);
     }
 }
