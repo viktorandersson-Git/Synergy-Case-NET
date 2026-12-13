@@ -29,11 +29,13 @@ public class OrderService
         if (cart.Items.Count == 0)
             return Result<Order>.Fail("Varukorgen är tom.");
 
-        // Kontrollera att allt finns i lager innan vi skapar ordern
-        foreach (var item in cart.Items)
+        // Kontrollera att allt finns i lager innan vi skapar ordern.
+        // Samma produkt kan ligga på flera rader, så antalet räknas ihop per produkt.
+        foreach (var productLines in cart.Items.GroupBy(i => i.ProductId))
         {
-            var product = _store.Products.First(p => p.Id == item.ProductId);
-            if (item.Quantity > product.Stock)
+            var product = _store.Products.First(p => p.Id == productLines.Key);
+            var totalQuantity = productLines.Sum(i => i.Quantity);
+            if (totalQuantity > product.Stock)
                 return Result<Order>.Fail($"Det finns bara {product.Stock} st {product.Name} i lager.");
         }
 

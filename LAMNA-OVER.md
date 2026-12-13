@@ -4,10 +4,14 @@ Skriv kort, som till en kollega. Punktform går bra.
 
 ## Ärende 1: Buggen
 **Vad var orsaken?**
+Kassan kontrollerade lagret rad för rad i varukorgen, inte per produkt. Om hörlurarna lades i varukorgen två gånger, till exempel först 2 st och sedan 1 st, blev det två separata rader. Båda raderna godkändes var för sig, eftersom både 2 och 1 ryms inom saldot 2. Sedan drogs alla 3 av, och saldot blev -1.
 
+Därför gick felet inte att återskapa varje gång. Läggs 3 st i varukorgen på en gång blir det en enda rad, och då stoppas köpet som det ska.
 
 **Hur rättade du den, och varför på just det sättet?**
+Först skrevs ett test som lägger samma produkt på två rader och kontrollerar att köpet nekas och att saldot inte ändras. Testet blev rött, vilket bekräftade orsaken. Sedan ändrades kontrollen i kassan så att antalet räknas ihop per produkt innan det jämförs med lagret.
 
+Rättningen ligger i kassan och inte i varukorgen, eftersom det är i kassan saldot faktiskt minskar. Då skyddas lagret oavsett hur varukorgen har byggts upp.
 
 ## Ärende 2: Rabattkoder
 **Vilka antaganden gjorde du?**
@@ -24,11 +28,21 @@ Något du tycker är bra, något som ser konstigt ut eller som du skulle ändra,
 
 - Bra:
 - Konstigt:
+  - Samma produkt hamnar på en ny rad i varukorgen varje gång den läggs till, i stället för att antalet ökar (#4).
+  - Lagerkontrollen och avdraget i kassan sker i två steg utan lås. Två samtidiga köp kan därför sälja mer än som finns i lager (#3).
+  - Admin-endpointen som ändrar pris och lagersaldo kräver ingen inloggning (#5). Det finns en `TODO` om det, men i dag kan vem som helst ändra lagret.
+  - Om samma produkt läggs i varukorgen med extremt stora antal kan summan bli större än vad en `int` rymmer. Kassan svarar då med ett serverfel (500) i stället för ett vanligt felmeddelande. Lagret påverkas inte.
 - Fråga:
 
 ## AI och andra hjälpmedel
 Vad använde du till exempel ChatGPT, Copilot eller Google till? Var det något förslag du valde bort?
 
+Claude Code användes som stöd tillsammans med Matt Pococks skills:
+
+- `grill-me` användes för att gå igenom och bestämma arbetssättet innan något arbete gjordes.
+- `diagnosing-bugs` användes för buggen. Den kräver ett test som återskapar felet innan några teorier om orsaken ställs upp. Det testet blev sedan regressionstestet.
+
+Varje kodändring godkändes innan den gjordes. Ett förslag som valdes bort var att också slå ihop raderna i varukorgen direkt. Det blev i stället ett eget issue (#4), för att hålla rättningen liten.
 
 ## Tid
 Ungefär hur lång tid lade du totalt?
