@@ -31,6 +31,7 @@ Något du tycker är bra, något som ser konstigt ut eller som du skulle ändra,
   - Samma produkt hamnar på en ny rad i varukorgen varje gång den läggs till, i stället för att antalet ökar (#4).
   - Lagerkontrollen och avdraget i kassan sker i två steg utan lås. Två samtidiga köp kan därför sälja mer än som finns i lager (#3).
   - Admin-endpointen som ändrar pris och lagersaldo kräver ingen inloggning (#5). Det finns en `TODO` om det, men i dag kan vem som helst ändra lagret.
+  - Om samma produkt läggs i varukorgen med extremt stora antal kan summan bli större än vad en `int` rymmer. Kassan svarar då med ett serverfel (500) i stället för ett vanligt felmeddelande. Lagret påverkas inte.
 - Fråga:
 
 ## AI och andra hjälpmedel
