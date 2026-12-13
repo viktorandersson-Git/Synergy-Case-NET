@@ -31,7 +31,7 @@ public class OrderService
         if (cart.Items.Count == 0)
             return Result<Order>.Fail("Varukorgen är tom.");
 
-        // Rabattkoden kontrolleras före lagret, så att ett köp med fel kod nekas utan att något ändras.
+        // Rabattkoden kontrolleras före lagersaldot, så att utcheckningen med fel kod nekas utan att något ändras.
         DiscountCode? code = null;
         if (!string.IsNullOrWhiteSpace(discountCode))
         {
@@ -80,9 +80,9 @@ public class OrderService
         order.Discount = code == null
             ? 0
             : Math.Round(order.Subtotal * code.Percent / 100m, 2, MidpointRounding.AwayFromZero);
-        var amountAfterDiscount = order.Subtotal - order.Discount;
-        order.Shipping = amountAfterDiscount >= 500 ? 0 : 49;
-        order.Total = amountAfterDiscount + order.Shipping;
+        var subtotalAfterDiscount = order.Subtotal - order.Discount;
+        order.Shipping = subtotalAfterDiscount >= 500 ? 0 : 49;
+        order.Total = subtotalAfterDiscount + order.Shipping;
 
         cart.IsCheckedOut = true;
         _store.Orders.Add(order);
