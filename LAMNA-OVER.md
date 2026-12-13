@@ -35,18 +35,26 @@ Rättningen ligger i kassan och inte i varukorgen, eftersom det är i kassan sal
 
 
 ## Vad hann du inte, eller valde bort?
+- De tre fynden utanför ärendena (#3, #4, #5) är skapade som issues men inte åtgärdade. Tiden räckte till de två ärendena.
+- Rabattkoder kan inte läggas till eller ändras utan en ny version av koden. Det finns ingen admin för dem, och de sparas bara i minnet som startdata.
+- Granskningen före PR:en föreslog tre förbättringar som valdes bort för att hinna klart:
+  - Låta rabattkoden själv avgöra om den är aktiv (`DiscountCode.IsActiveOn(datum)`) i stället för att `OrderService` gör det.
+  - Samla testernas fasta tid på ett ställe i stället för två.
+  - Testa via API:t att utcheckning utan body fungerar. Det är kontrollerat manuellt men inte med ett test.
 
 
 ## Vad märkte du i koden?
 Något du tycker är bra, något som ser konstigt ut eller som du skulle ändra, och en fråga du skulle vilja ställa till den som skrev koden.
 
 - Bra:
+  - `Result<T>` ger tydliga felmeddelanden utan exceptions, och tjänsterna ligger skilda från endpointsen. Det gjorde det enkelt att testa både buggen och rabattkoderna direkt mot `OrderService`.
 - Konstigt:
   - Samma produkt hamnar på en ny rad i varukorgen varje gång den läggs till, i stället för att antalet ökar (#4).
   - Lagerkontrollen och avdraget i kassan sker i två steg utan lås. Två samtidiga köp kan därför sälja mer än som finns i lager (#3).
   - Admin-endpointen som ändrar pris och lagersaldo kräver ingen inloggning (#5). Det finns en `TODO` om det, men i dag kan vem som helst ändra lagret.
   - Om samma produkt läggs i varukorgen med extremt stora antal kan summan bli större än vad en `int` rymmer. Kassan svarar då med ett serverfel (500) i stället för ett vanligt felmeddelande. Lagret påverkas inte.
 - Fråga:
+  - Är det medvetet att samma produkt läggs på en ny rad i varukorgen varje gång? Om raderna slogs ihop hade buggen i ärende 1 inte kunnat uppstå på det sättet.
 
 ## AI och andra hjälpmedel
 Vad använde du till exempel ChatGPT, Copilot eller Google till? Var det något förslag du valde bort?
@@ -55,10 +63,12 @@ Claude Code användes som stöd tillsammans med Matt Pococks skills:
 
 - `grill-me` användes för att gå igenom och bestämma arbetssättet innan något arbete gjordes.
 - `diagnosing-bugs` användes för buggen. Den kräver ett test som återskapar felet innan några teorier om orsaken ställs upp. Det testet blev sedan regressionstestet.
-- `code-review` användes före PR:en. Den granskade ändringen i två delar samtidigt: om koden följer projektets regler, och om den löser det ärendet bad om. Granskningen ledde till ett tydligare variabelnamn och en extra kontroll i testet av att ingen order skapas.
+- `code-review` användes före PR:en. Den granskade ändringen i två delar samtidigt: om koden följer projektets regler, och om den löser det ärendet bad om. Granskningen ledde till ett tydligare variabelnamn och en extra kontroll i testet av att ingen order skapas. Inför rabattkoderna ledde granskningen till tester av datumgränserna i svensk tid och till att ordvalen följer ordlistan.
 - `grilling` och `domain-modeling` (det som `grill-with-docs` kombinerar) användes för rabattkoderna. Frågorna gick igenom hur koderna ska fungera, och svaren blev antagandena ovan och ordlistan.
 
 Varje kodändring godkändes innan den gjordes. Ett förslag som valdes bort var att också slå ihop raderna i varukorgen direkt. Det blev i stället ett eget issue (#4), för att hålla rättningen liten.
 
 ## Tid
 Ungefär hur lång tid lade du totalt?
+
+Ungefär 75 minuter (15:03–16:18), inklusive genomgång av arbetssätt och granskning före varje PR.
