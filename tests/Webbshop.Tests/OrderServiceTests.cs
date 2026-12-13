@@ -44,6 +44,19 @@ public class OrderServiceTests
     }
 
     [Fact]
+    public void Checkout_WhenSameProductIsAddedTwiceAndTotalExceedsStock_Fails()
+    {
+        var cart = _carts.CreateCart();
+        _carts.AddItem(cart.Id, productId: 1, quantity: 2); // Hörlurar, 2 i lager
+        _carts.AddItem(cart.Id, productId: 1, quantity: 1); // samma produkt en gång till
+
+        var result = _orders.Checkout(cart.Id);
+
+        Assert.False(result.Success);
+        Assert.Equal(2, _store.Products.Single(p => p.Id == 1).Stock);
+    }
+
+    [Fact]
     public void Checkout_WhenSubtotalIsBelow500_AddsShipping()
     {
         var cart = _carts.CreateCart();
