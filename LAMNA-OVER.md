@@ -26,6 +26,12 @@ Rättningen ligger i kassan och inte i varukorgen, eftersom det är i kassan sal
 
 
 **Vad byggde du?**
+- Kunden kan ange en rabattkod vid utcheckningen (`POST /carts/{id}/checkout` med `{ "discountCode": "JUL20" }`). Utan kod fungerar utcheckningen som tidigare.
+- Ordern visar vilken kod som användes och rabatten i kronor. Totalen räknas som varusumma minus rabatt plus frakt.
+- Koderna ligger som startdata med procentsats och giltighetsperiod. Datumen kontrolleras i svensk tid.
+- En kod som inte finns eller inte är aktiv nekar köpet med ett tydligt meddelande, innan lagret ändras.
+- Fem tester täcker giltig kod, små bokstäver och mellanslag, fraktgränsen efter rabatt, okänd kod och kod utanför perioden. Testerna använder en fast tid, så att datumen går att testa.
+- `GLOSSARY.md` skapades med begreppen för varukorg, belopp och rabatter, så att kod och överlämning använder samma ord.
 
 
 ## Vad hann du inte, eller valde bort?
@@ -50,6 +56,7 @@ Claude Code användes som stöd tillsammans med Matt Pococks skills:
 - `grill-me` användes för att gå igenom och bestämma arbetssättet innan något arbete gjordes.
 - `diagnosing-bugs` användes för buggen. Den kräver ett test som återskapar felet innan några teorier om orsaken ställs upp. Det testet blev sedan regressionstestet.
 - `code-review` användes före PR:en. Den granskade ändringen i två delar samtidigt: om koden följer projektets regler, och om den löser det ärendet bad om. Granskningen ledde till ett tydligare variabelnamn och en extra kontroll i testet av att ingen order skapas.
+- `grill-with-docs` användes för rabattkoderna. Frågorna gick igenom hur koderna ska fungera, och svaren blev antagandena ovan och ordlistan.
 
 Varje kodändring godkändes innan den gjordes. Ett förslag som valdes bort var att också slå ihop raderna i varukorgen direkt. Det blev i stället ett eget issue (#4), för att hålla rättningen liten.
 
