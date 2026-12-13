@@ -15,6 +15,14 @@ Rättningen ligger i kassan och inte i varukorgen, eftersom det är i kassan sal
 
 ## Ärende 2: Rabattkoder
 **Vilka antaganden gjorde du?**
+- Rabattkoder ger alltid en procentuell rabatt, till exempel JUL20 = 20 %.
+- Rabatten dras på varusumman, inte på frakten. Gränsen för fri frakt (500 kr) räknas på beloppet efter rabatt.
+- Det finns två koder som startdata: JUL20 (20 %) och JUL10 (10 %). Båda gäller hela december 2026. Koder kan inte läggas till via admin.
+- Koden anges vid utcheckningen. En order kan bara ha en rabattkod.
+- En kod som inte finns nekar köpet med ett felmeddelande. En kod utanför sin giltighetsperiod nekar köpet med meddelandet att den inte är aktiv.
+- Stora och små bokstäver och mellanslag runt koden spelar ingen roll.
+- Varje kod har ett start- och ett slutdatum, där båda dagarna räknas med, i svensk tid. Det finns ingen gräns för hur många gånger en kod kan användas.
+- Rabatten avrundas till hela ören.
 
 
 **Vad byggde du?**
@@ -41,6 +49,7 @@ Claude Code användes som stöd tillsammans med Matt Pococks skills:
 
 - `grill-me` användes för att gå igenom och bestämma arbetssättet innan något arbete gjordes.
 - `diagnosing-bugs` användes för buggen. Den kräver ett test som återskapar felet innan några teorier om orsaken ställs upp. Det testet blev sedan regressionstestet.
+- `code-review` användes före PR:en. Den granskade ändringen i två delar samtidigt: om koden följer projektets regler, och om den löser det ärendet bad om. Granskningen ledde till ett tydligare variabelnamn och en extra kontroll i testet av att ingen order skapas.
 
 Varje kodändring godkändes innan den gjordes. Ett förslag som valdes bort var att också slå ihop raderna i varukorgen direkt. Det blev i stället ett eget issue (#4), för att hålla rättningen liten.
 
