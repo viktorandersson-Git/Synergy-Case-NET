@@ -5,6 +5,7 @@ using Webbshop.Api.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton(Store.CreateWithSampleData());
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<OrderService>();
 
@@ -48,9 +49,10 @@ app.MapDelete("/carts/{cartId:guid}/items/{productId:int}", (Guid cartId, int pr
 
 // ---------- Order ----------
 
-app.MapPost("/carts/{cartId:guid}/checkout", (Guid cartId, OrderService orders) =>
+// Body är valfri: { "discountCode": "JUL20" }
+app.MapPost("/carts/{cartId:guid}/checkout", (Guid cartId, CheckoutRequest? request, OrderService orders) =>
 {
-    var result = orders.Checkout(cartId);
+    var result = orders.Checkout(cartId, request?.DiscountCode);
     return result.Success
         ? Results.Created($"/orders/{result.Value!.Id}", result.Value)
         : Results.BadRequest(new { error = result.Error });
@@ -79,6 +81,7 @@ app.Run();
 
 public record AddItemRequest(int ProductId, int Quantity);
 public record UpdateProductRequest(decimal Price, int Stock);
+public record CheckoutRequest(string? DiscountCode);
 
 // Gör Program synlig för testprojektet
 public partial class Program { }

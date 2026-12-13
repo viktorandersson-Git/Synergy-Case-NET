@@ -1,4 +1,5 @@
 using Webbshop.Api.Data;
+using Microsoft.Extensions.Time.Testing;
 using Webbshop.Api.Services;
 using Xunit;
 
@@ -15,7 +16,8 @@ public class OrderServiceTests
         // Varje test får en egen, ny butik med samma exempeldata
         _store = Store.CreateWithSampleData();
         _carts = new CartService(_store);
-        _orders = new OrderService(_store);
+        // Fast tid mitt i december 2026, då rabattkoderna i exempeldatan gäller
+        _orders = new OrderService(_store, new FakeTimeProvider(new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero)));
     }
 
     [Fact]
