@@ -31,10 +31,10 @@ public class OrderService
 
         // Kontrollera att allt finns i lager innan vi skapar ordern.
         // Samma produkt kan ligga på flera rader, så antalet räknas ihop per produkt.
-        foreach (var group in cart.Items.GroupBy(i => i.ProductId))
+        foreach (var productLines in cart.Items.GroupBy(i => i.ProductId))
         {
-            var product = _store.Products.First(p => p.Id == group.Key);
-            var totalQuantity = group.Sum(i => i.Quantity);
+            var product = _store.Products.First(p => p.Id == productLines.Key);
+            var totalQuantity = productLines.Sum(i => i.Quantity);
             if (totalQuantity > product.Stock)
                 return Result<Order>.Fail($"Det finns bara {product.Stock} st {product.Name} i lager.");
         }

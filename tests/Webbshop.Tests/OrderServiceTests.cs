@@ -48,11 +48,12 @@ public class OrderServiceTests
     {
         var cart = _carts.CreateCart();
         _carts.AddItem(cart.Id, productId: 1, quantity: 2); // Hörlurar, 2 i lager
-        _carts.AddItem(cart.Id, productId: 1, quantity: 1); // samma produkt en gång till
+        _carts.AddItem(cart.Id, productId: 1, quantity: 1); // Samma produkt en gång till
 
         var result = _orders.Checkout(cart.Id);
 
         Assert.False(result.Success);
+        Assert.Empty(_store.Orders);
         Assert.Equal(2, _store.Products.Single(p => p.Id == 1).Stock);
     }
 
