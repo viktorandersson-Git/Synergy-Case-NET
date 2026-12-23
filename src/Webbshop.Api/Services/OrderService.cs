@@ -48,7 +48,8 @@ public class OrderService
         foreach (var productLines in cart.Items.GroupBy(i => i.ProductId))
         {
             var product = _store.Products.First(p => p.Id == productLines.Key);
-            var totalQuantity = productLines.Sum(i => i.Quantity);
+            // long, eftersom summan av flera rader kan bli större än en int rymmer.
+            var totalQuantity = productLines.Sum(i => (long)i.Quantity);
             if (totalQuantity > product.Stock)
                 return Result<Order>.Fail($"Det finns bara {product.Stock} st {product.Name} i lager.");
         }

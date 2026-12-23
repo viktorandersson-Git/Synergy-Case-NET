@@ -52,9 +52,16 @@ Något du tycker är bra, något som ser konstigt ut eller som du skulle ändra,
   - Samma produkt hamnar på en ny rad i varukorgen varje gång den läggs till, i stället för att antalet ökar (#4).
   - Lagerkontrollen och avdraget i kassan sker i två steg utan lås. Två samtidiga köp kan därför sälja mer än som finns i lager (#3).
   - Admin-endpointen som ändrar pris och lagersaldo kräver ingen inloggning (#5). Det finns en `TODO` om det, men i dag kan vem som helst ändra lagret.
-  - Om samma produkt läggs i varukorgen med extremt stora antal kan summan bli större än vad en `int` rymmer. Kassan svarar då med ett serverfel (500) i stället för ett vanligt felmeddelande. Lagret påverkas inte.
+  - Om samma produkt lades i varukorgen på flera rader med extremt stora antal kunde summan bli större än vad en `int` rymmer. Kassan svarade då med ett serverfel (500) i stället för ett vanligt felmeddelande. Rättat efter granskningen, se nedan.
 - Fråga:
   - Är det medvetet att samma produkt läggs på en ny rad i varukorgen varje gång? Om raderna slogs ihop hade buggen i ärende 1 inte kunnat uppstå på det sättet.
+
+## Rättning efter granskningen: överflöd vid stora antal
+- **Orsak:** Kassan räknade ihop antalet per produkt som `int`. Blev summan för stor kastades ett `OverflowException`, och kunden fick ett serverfel (500). Lagersaldot påverkades inte.
+- **Rättning:** Antalet räknas nu ihop som `long`, där summan får plats. Den vanliga lagerkontrollen nekar då utcheckningen med meddelandet "Det finns bara 2 st Trådlösa hörlurar i lager."
+- **Varför i kassan:** Det är där raderna räknas ihop. Ett maxantal i varukorgen hade krävt en ny regel om hur många som får läggas till.
+- **Tester:** Ett test med två rader på `int.MaxValue` var rött före rättningen och är grönt efter. Regeln att antal måste vara minst 1 fanns redan i varukorgen men saknade test, så ett sådant lades till.
+- **Att tänka på i #4:** Om raderna slås ihop görs additionen i varukorgen i stället. Där kan `+=` ge ett negativt antal utan felmeddelande, så då behövs ett skydd även där.
 
 ## AI och andra hjälpmedel
 Vad använde du till exempel ChatGPT, Copilot eller Google till? Var det något förslag du valde bort?
@@ -65,6 +72,7 @@ Claude Code användes som stöd tillsammans med Matt Pococks skills:
 - `diagnosing-bugs` användes för buggen. Den kräver ett test som återskapar felet innan några teorier om orsaken ställs upp. Det testet blev sedan regressionstestet.
 - `code-review` användes före PR:en. Den granskade ändringen i två delar samtidigt: om koden följer projektets regler, och om den löser det ärendet bad om. Granskningen ledde till ett tydligare variabelnamn och en extra kontroll i testet av att ingen order skapas. Inför rabattkoderna ledde granskningen till tester av datumgränserna i svensk tid och till att ordvalen följer ordlistan.
 - `grilling` och `domain-modeling` (det som `grill-with-docs` kombinerar) användes för rabattkoderna. Frågorna gick igenom hur koderna ska fungera, och svaren blev antagandena ovan och ordlistan.
+- Vid rättningen av överflödet användes `grilling` för att bestämma var felet skulle rättas och vad som skulle lämnas utanför, och `code-review` före PR:en.
 
 Varje kodändring godkändes innan den gjordes. Ett förslag som valdes bort var att också slå ihop raderna i varukorgen direkt. Det blev i stället ett eget issue (#4), för att hålla rättningen liten.
 
