@@ -60,6 +60,22 @@ public class OrderServiceTests
     }
 
     [Fact]
+    public void Checkout_WhenTotalQuantityIsTooLargeForInt_Fails()
+    {
+        var cart = _carts.CreateCart();
+        // Två rader vars sammanlagda antal inte ryms i en int
+        _carts.AddItem(cart.Id, productId: 1, quantity: int.MaxValue); // Hörlurar, 2 i lager
+        _carts.AddItem(cart.Id, productId: 1, quantity: int.MaxValue);
+
+        var result = _orders.Checkout(cart.Id);
+
+        Assert.False(result.Success);
+        Assert.Equal("Det finns bara 2 st Trådlösa hörlurar i lager.", result.Error);
+        Assert.Empty(_store.Orders);
+        Assert.Equal(2, _store.Products.Single(p => p.Id == 1).Stock);
+    }
+
+    [Fact]
     public void Checkout_WhenSubtotalIsBelow500_AddsShipping()
     {
         var cart = _carts.CreateCart();
